@@ -116,8 +116,17 @@ grpc::Status ValidatorServiceImpl::SyncBlockchain(grpc::ServerContext *context, 
 
     db_hash_index::get_single(last_key, key);
 
-    db_blocks_tag::get_multi_data(key, amount, blocks);
-    db_headers_tag::get_multi_data(key, amount, headers);
+    if (!db_blocks_tag::get_multi_data(key, amount, blocks) ||
+        !db_headers_tag::get_multi_data(key, amount, headers))
+    {
+        // A parse/read failure is not the end of the chain. Never sign or send
+        // the successfully parsed prefix as a complete final batch.
+        return grpc::Status(grpc::StatusCode::INTERNAL, "Failed to read or parse stored block batch");
+    }
+    if (blocks.size() != headers.size())
+    {
+        return grpc::Status(grpc::StatusCode::DATA_LOSS, "Stored block/header batch sizes do not match");
+    }
 
     response.set_last_block(amount != blocks.size());
 

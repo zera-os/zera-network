@@ -2,7 +2,7 @@
 
 By accessing or using the ZERA Network you agree that you have read the disclaimer and that you are bound by the following Rules of Engagement. If you don't agree, please don't use the ecosystem and/or ZERA Network.
 
-1.    This document is in addition to, but not in place of, the current and any future ZERA License Agreement, where conflicting, the provisions of the License Agreement shall take precedent
+1.    The software in this repository is licensed under the [MIT License](LICENSE.md). These Rules of Engagement govern access to and participation in the ZERA Network and its services; they do not add conditions to or restrict the rights granted under the MIT License to use, modify, or redistribute the software.
 
 2.    The ZERA community may, at its sole discretion and without notice or liability deny access to and use of the ZERA Network or directly or indirectly associated services (the "Ecosystem"), including but not limited to blocking certain IP addresses to any party for any reason or no reason. At all times the ZERA Network and/or community reserves the right to appoint outside agent(s), third party designee(s) and/or any other entity(s) ("Authorized Agent") to take appropriate action, legal or otherwise, to provide services or for the ZERA Network and its community. This must be authorized/deauthorized via ZERA Ecosystem governance ($ZRA+000, $LEGAL+0000, $ACE+0000, $ZMT+0000, $IIT+0000) agreement. Stated governance themselves can be considered Authorized Agents. Use of the Ecosystem is intended only where it is legally permitted. By accessing or using the Ecosystem(s), you represent and warrant that your use complies with all applicable laws and regulations in your jurisdiction
 

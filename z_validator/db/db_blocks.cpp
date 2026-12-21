@@ -58,7 +58,9 @@ int db_blocks_tag::get_multi_data(std::string &start_key, int amount, std::vecto
         zera_validator::Block block;
         if (!block.ParseFromString(values.at(x)))
         {
-            logging::print("Error parsing multi block data.");
+            logging::print("Error parsing multi block data. key_base58=" + base58_encode(keys.at(x)) +
+                           " bytes=" + std::to_string(values.at(x).size()) +
+                           " parsed_blocks=" + std::to_string(x), false);
             return 0;
         }
         blocks.push_back(block);

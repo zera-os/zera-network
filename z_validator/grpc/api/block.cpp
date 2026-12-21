@@ -48,12 +48,21 @@ grpc::Status APIImpl::RecieveRequestBlock(grpc::ServerContext *context, const ze
 
     std::string block_data;
     std::string header_data;
-    db_blocks::get_single(block_key, block_data);
-    db_headers::get_single(block_key, header_data);
+    if (!db_blocks::get_single(block_key, block_data) ||
+        !db_headers::get_single(block_key, header_data))
+    {
+        return grpc::Status(grpc::StatusCode::INTERNAL, "Failed to read stored block or header");
+    }
 
     zera_validator::Block block;
-    block.ParseFromString(block_data);
-    block.mutable_block_header()->ParseFromString(header_data);
+    if (!block.ParseFromString(block_data) ||
+        !block.mutable_block_header()->ParseFromString(header_data))
+    {
+        logging::print("Error parsing requested block. key_base58=" + base58_encode(block_key) +
+                       " block_bytes=" + std::to_string(block_data.size()) +
+                       " header_bytes=" + std::to_string(header_data.size()), false);
+        return grpc::Status(grpc::StatusCode::DATA_LOSS, "Failed to parse stored block or header");
+    }
     response->mutable_block()->CopyFrom(block);
 
     return grpc::Status::OK;
