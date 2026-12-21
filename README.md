@@ -1,4 +1,4 @@
-# Zera Network v1.0.4
+# Zera Network v1.0.7
 
 A high-performance, governance-driven blockchain network featuring smart contracts, compliance integration, and advanced consensus mechanisms.
 
@@ -82,6 +82,21 @@ Zera Network is a next-generation layer-1 blockchain infrastructure designed for
 - libsodium
 - WasmEdge runtime
 
+### Protobuf compatibility
+
+`BaseTXN` field 14 was historically `sc_fee_address` and must remain reserved.
+`fee_payer` uses field 15. Clients generated with `fee_payer = 14` cannot reliably
+parse historical blocks such as block 891; regenerate the node, indexer, and SDK
+protobuf code from the updated schemas before enabling sponsored transactions.
+The Dockerfile regenerates the node's protobuf code when rebuilding the image.
+Historical block bytes do not need to be rewritten.
+
+Run the protobuf compatibility regression checks with the existing Linux toolchain:
+
+```sh
+sh tests/run_block_proto_compat_tests.sh
+```
+
 ## Transaction Types
 
 Zera Network supports a diverse set of transaction types including but not limited to:
@@ -99,7 +114,7 @@ All major network changes go through the on-chain governance process, ensuring c
 
 ## License
 
-See [LICENSE.md](LICENSE.md) for details.
+This software is licensed under the [MIT License](LICENSE.md).
 
 ## Rules of Engagement
 

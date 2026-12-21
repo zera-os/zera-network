@@ -1,11 +1,24 @@
 #include "nt_helpers.h"
 #include "nf_helpers.h"
+#include "base58.h"
 
 namespace
 {
     std::string bytes_to_proto(const std::vector<uint8_t> &bytes)
     {
         return std::string(bytes.begin(), bytes.end());
+    }
+
+    std::string base58_to_proto(const std::string &b58)
+    {
+        auto decoded = base58_decode(b58);
+        return std::string(decoded.begin(), decoded.end());
+    }
+
+    std::string base58_pubkey_to_proto(const std::string &b58)
+    {
+        auto decoded = base58_decode_public_key(b58);
+        return std::string(decoded.begin(), decoded.end());
     }
 
     zera_txn::GOVERNANCE_TYPE to_proto_governance_type(GovernanceType type)
@@ -68,7 +81,7 @@ namespace
     void fill_multi_key(zera_txn::MultiKey *dst, const MultiKey &src)
     {
         for (const auto &pk : src.public_keys)
-            dst->add_public_keys(bytes_to_proto(pk));
+            dst->add_public_keys(base58_pubkey_to_proto(pk));
         for (const auto &sig : src.signatures)
             dst->add_signatures(bytes_to_proto(sig));
         for (const auto &mp : src.multi_patterns)
@@ -79,13 +92,13 @@ namespace
 
     void fill_public_key(zera_txn::PublicKey *dst, const PublicKey &src)
     {
-        dst->set_single(bytes_to_proto(src.single));
+        dst->set_single(base58_pubkey_to_proto(src.single));
         if (src.multi.has_value())
             fill_multi_key(dst->mutable_multi(), src.multi.value());
         if (src.smart_contract_auth.has_value())
-            dst->set_smart_contract_auth(bytes_to_proto(src.smart_contract_auth.value()));
+            dst->set_smart_contract_auth(src.smart_contract_auth.value());
         if (src.governance_auth.has_value())
-            dst->set_governance_auth(bytes_to_proto(src.governance_auth.value()));
+            dst->set_governance_auth(src.governance_auth.value());
     }
 
     void fill_restricted_key(zera_txn::RestrictedKey *dst, const RestrictedKey &src)
@@ -109,7 +122,7 @@ namespace
     {
         dst->set_fee(src.fee);
         if (src.fee_address.has_value())
-            dst->set_fee_address(bytes_to_proto(src.fee_address.value()));
+            dst->set_fee_address(base58_to_proto(src.fee_address.value()));
         dst->set_burn(src.burn);
         dst->set_validator(src.validator);
         for (const auto &fi : src.allowed_fee_instrument)
@@ -241,7 +254,7 @@ std::string nt_process_contract_update(SenderDataType *sender, const NetworkTXN 
 
     ZeraStatus status = process_txn<zera_txn::ContractUpdateTXN>(&txn, block_txns, zera_txn::TRANSACTION_TYPE::UPDATE_CONTRACT_TYPE, sender);
 
-    if(status.ok())
+    if(status.ok() && status.txn_status() == zera_txn::TXN_STATUS::OK)
     {
         block_txns.add_contract_update_txns()->CopyFrom(txn);
     }
